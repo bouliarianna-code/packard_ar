@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packard 1933 · AR</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #14120f; color: #efe9df;
+      font-family: system-ui, sans-serif; overflow: hidden; }
+    #intro { position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
+    #intro h1 { margin: 0; font: normal 1.3rem Georgia, serif; }
+    #intro p { margin: 0; color: #c9b99a; font-size: .95rem; line-height: 1.45; max-width: 420px; }
+    button { background: #c9a227; color: #14120f; border: 0; border-radius: 999px;
+      padding: 14px 24px; font: 600 1rem system-ui, sans-serif; }
+    button:disabled { opacity: .5; }
+    #overlay { display: none; position: absolute; inset: 0; pointer-events: none; }
+    #hint { position: absolute; top: 16px; left: 12px; right: 12px; text-align: center;
+      background: rgba(0,0,0,.6); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: .95rem; }
+    #controls { position: absolute; bottom: 24px; left: 0; right: 0; display: flex;
+      justify-content: center; gap: 10px; pointer-events: auto; }
+    #controls button { padding: 12px 16px; }
+    #exit { background: #333; color: #fff; }
+    canvas { display: block; }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <div id="intro">
+    <h1>Η απόπειρα κατά του Ελευθερίου Βενιζέλου, 1933</h1>
+    <p>Στρέψε την κάμερα στο πάτωμα και κούνα αργά το κινητό. Όταν εμφανιστεί ο κύκλος,
+       πάτα την οθόνη για να τοποθετηθεί το αυτοκίνητο. Μένει «καρφωμένο» σε εκείνο το σημείο.</p>
+    <button id="start" disabled>Φόρτωση μοντέλου…</button>
+    <p id="msg"></p>
+  </div>
+
+  <div id="overlay">
+    <div id="hint">Σκάναρε αργά το πάτωμα…</div>
+    <div id="controls">
+      <button id="rotL">⟲</button>
+      <button id="rotR">⟳</button>
+      <button id="exit">Έξοδος</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const startBtn = document.getElementById('start');
+    const msg = document.getElementById('msg');
+    const intro = document.getElementById('intro');
+    const overlay = document.getElementById('overlay');
+    const hint = document.getElementById('hint');
+
+    // ---------- Renderer / scene ----------
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.xr.enabled = true;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 100);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 0.6));
+
+    // root = the anchored spot on the floor; spin = user rotation around the vertical axis
+    const root = new THREE.Group();
+    root.matrixAutoUpdate = false;
+    root.visible = false;
+    scene.add(root);
+    const spin = new THREE.Group();
+    root.add(spin);
+
+    const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+    sun.position.set(3, 8, 4);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 0.5, far: 25 });
+    root.add(sun, sun.target);
+
+    // invisible floor that only shows the car's shadow (helps the eye "see" contact with the floor)
+    const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(16, 16),
+                                       new THREE.ShadowMaterial({ opacity: 0.35 }));
+    shadowFloor.rotation.x = -Math.PI / 2;
+    shadowFloor.receiveShadow = true;
+    root.add(shadowFloor);
+
+    const reticle = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.2, 40).rotateX(-Math.PI / 2),
+                                   new THREE.MeshBasicMaterial({ color: 0xc9a227 }));
+    reticle.matrixAutoUpdate = false;
+    reticle.visible = false;
+    scene.add(reticle);
+
+    // ---------- Model ----------
+    new GLTFLoader().load('packard_1933.glb', (gltf) => {
+      gltf.scene.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+      spin.add(gltf.scene);
+      checkSupport();
+    }, undefined, () => {
+      startBtn.textContent = 'Σφάλμα';
+      msg.textContent = 'Δεν φόρτωσε το μοντέλο packard_1933.glb.';
+    });
+
+    async function checkSupport() {
+      const ok = navigator.xr && await navigator.xr.isSessionSupported('immersive-ar').catch(() => false);
+      if (ok) {
+        startBtn.disabled = false;
+        startBtn.textContent = '📱 Ξεκίνα AR';
+      } else {
+        startBtn.textContent = 'Δεν υποστηρίζεται AR';
+        msg.textContent = 'Άνοιξε τη σελίδα στο Chrome σε κινητό Android με ARCore.';
+      }
+    }
+
+    // ---------- AR session ----------
+    let session = null, hitSource = null, anchor = null, placed = false;
+
+    startBtn.addEventListener('click', async () => {
+      try {
+        session = await navigator.xr.requestSession('immersive-ar', {
+          requiredFeatures: ['hit-test'],
+          optionalFeatures: ['anchors', 'dom-overlay'],
+          domOverlay: { root: overlay }
+        });
+      } catch (e) {
+        msg.textContent = 'Δεν ξεκίνησε το AR: ' + e.message;
+        return;
+      }
+      renderer.xr.setReferenceSpaceType('local');
+      await renderer.xr.setSession(session);
+      const viewerSpace = await session.requestReferenceSpace('viewer');
+      hitSource = await session.requestHitTestSource({ space: viewerSpace });
+
+      intro.style.display = 'none';
+      overlay.style.display = 'block';
+      hint.textContent = 'Σκάναρε αργά το πάτωμα…';
+
+      session.addEventListener('select', onSelect);
+      session.addEventListener('end', onEnd);
+    });
+
+    function onSelect(e) {
+      const frame = e.frame;
+      const ref = renderer.xr.getReferenceSpace();
+      const hits = frame.getHitTestResults(hitSource);
+      if (!hits.length) return;
+
+      // The tapped point becomes the car's near side: the car is shown side-on (its length across
+      // the view) and pushed away from the user, so the phone never ends up inside the car body.
+      const hit = hits[0].getPose(ref).transform.position;
+      const cam = frame.getViewerPose(ref).transform.position;
+      let dx = hit.x - cam.x, dz = hit.z - cam.z;
+      const len = Math.hypot(dx, dz) || 1;
+      dx /= len; dz /= len;
+      const NEAR_SIDE = 1.3; // half the car width (~0.95 m) + margin
+      const p = { x: hit.x + dx * NEAR_SIDE, y: hit.y, z: hit.z + dz * NEAR_SIDE };
+      const yaw = Math.atan2(-dx, -dz); // local +Z (car's side) faces the user
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+
+      // show it right away; the anchor (if available) then keeps it fixed to the floor
+      root.matrix.compose(new THREE.Vector3(p.x, p.y, p.z), q, new THREE.Vector3(1, 1, 1));
+      root.visible = true;
+      if (anchor) { anchor.delete(); anchor = null; }
+
+      if (frame.createAnchor) {
+        frame.createAnchor(new XRRigidTransform(p, { x: q.x, y: q.y, z: q.z, w: q.w }), ref)
+          .then((a) => { anchor = a; })
+          .catch(() => {});
+      }
+      placed = true;
+      hint.textContent = 'Αν θες να το μετακινήσεις, πάτα αλλού στο πάτωμα. Για καλύτερη εικόνα, κάνε 2–3 βήματα πίσω.';
+    }
+
+    function onEnd() {
+      if (anchor) { anchor.delete(); anchor = null; }
+      hitSource = null; session = null; placed = false;
+      root.visible = false; reticle.visible = false;
+      overlay.style.display = 'none';
+      intro.style.display = 'flex';
+    }
+
+    // buttons on the overlay must not also place the car
+    for (const id of ['rotL', 'rotR', 'exit']) {
+      document.getElementById(id).addEventListener('beforexrselect', (e) => e.preventDefault());
+    }
+    document.getElementById('rotL').addEventListener('click', () => { spin.rotation.y += Math.PI / 12; });
+    document.getElementById('rotR').addEventListener('click', () => { spin.rotation.y -= Math.PI / 12; });
+    document.getElementById('exit').addEventListener('click', () => session && session.end());
+
+    // ---------- Render loop ----------
+    renderer.setAnimationLoop((t, frame) => {
+      if (frame && hitSource) {
+        const ref = renderer.xr.getReferenceSpace();
+        const hits = frame.getHitTestResults(hitSource);
+        if (hits.length) {
+          reticle.matrix.fromArray(hits[0].getPose(ref).transform.matrix);
+          reticle.visible = true;
+          if (!placed) hint.textContent = 'Πάτα την οθόνη για να τοποθετηθεί το αυτοκίνητο.';
+        } else {
+          reticle.visible = false;
+        }
+        // the anchor is updated by ARCore every frame as it understands the floor better
+        if (anchor && frame.trackedAnchors && frame.trackedAnchors.has(anchor)) {
+          const pose = frame.getPose(anchor.anchorSpace, ref);
+          if (pose) { root.matrix.fromArray(pose.transform.matrix); root.visible = true; }
+        }
+      }
+      renderer.render(scene, camera);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
