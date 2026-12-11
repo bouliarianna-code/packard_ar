@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Βενιζέλος 1933 · Οι τροχιές των σφαιρών</title>
+  <meta name="description" content="Το αυτοκίνητο του Ελευθερίου Βενιζέλου και οι τροχιές των σφαιρών της απόπειρας του 1933, σε επαυξημένη πραγματικότητα.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#14120f">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Βενιζέλος 1933">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root { --bg: #14120f; --panel: #1f1c17; --line: #3a342a; --text: #efe9df; --muted: #b3a78f; --gold: #c9a227; }
+    html, body { margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { padding-bottom: env(safe-area-inset-bottom); }
+    header { padding: calc(16px + env(safe-area-inset-top)) 18px 8px; }
+    h1 { margin: 0 0 4px; font: normal 1.3rem/1.25 Georgia, "Times New Roman", serif; }
+    .date { margin: 0; color: var(--gold); font-size: .9rem; }
+    model-viewer { width: 100%; height: 52vh; min-height: 300px;
+      background: radial-gradient(#2a2620, var(--bg) 70%); --poster-color: transparent; }
+    #ar-button { position: absolute; right: 12px; bottom: 12px; background: var(--gold); color: var(--bg);
+      border: 0; border-radius: 999px; padding: 10px 16px; font: 600 .9rem system-ui, sans-serif;
+      box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+
+    /* bullet controls */
+    #bulletBar { display: flex; align-items: center; justify-content: center; gap: 8px;
+      flex-wrap: wrap; padding: 10px 12px 4px; }
+    #bulletBar button { background: var(--panel); color: var(--text); border: 1px solid var(--line);
+      border-radius: 999px; min-width: 52px; padding: 10px 14px; font-size: 1.1rem; }
+    #bulletBar button:active { border-color: var(--gold); }
+    #bLabel { flex-basis: 100%; text-align: center; color: var(--gold); font-weight: 600; font-size: .95rem; }
+
+    main { padding: 8px 16px 28px; max-width: 720px; margin: 0 auto; }
+    h2 { font: normal 1.05rem Georgia, serif; color: var(--text); margin: 22px 0 10px; }
+    .modes { display: grid; gap: 10px; }
+    .mode { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text);
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px;
+      text-align: left; font: inherit; width: 100%; cursor: pointer; }
+    .mode:active { border-color: var(--gold); }
+    .mode .ico { font-size: 1.7rem; width: 40px; text-align: center; flex: none; }
+    .mode b { display: block; font-size: 1rem; margin-bottom: 2px; }
+    .mode span { color: var(--muted); font-size: .88rem; line-height: 1.35; }
+    .mode small { display: inline-block; margin-top: 4px; color: var(--gold); font-size: .78rem; }
+    .mode.off { opacity: .45; pointer-events: none; }
+    .about p { color: #d8d1c5; line-height: 1.55; margin: 0 0 10px; font-size: .95rem; }
+    .install { background: var(--panel); border: 1px dashed var(--line); border-radius: 16px;
+      padding: 14px 16px; margin-top: 22px; }
+    .install p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+    #installBtn { margin-top: 10px; background: var(--gold); color: var(--bg); border: 0;
+      border-radius: 999px; padding: 12px 20px; font: 600 1rem system-ui, sans-serif; }
+    .note { font-size: .8rem; color: #8f8576; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 22px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Η απόπειρα κατά του Ελευθερίου Βενιζέλου</h1>
+    <p class="date">6 Ιουνίου 1933 · Λεωφόρος Κηφισίας</p>
+  </header>
+
+  <model-viewer id="mv"
+    src="packard_1933_anim.glb"
+    alt="Το αυτοκίνητο Packard του Ελευθερίου Βενιζέλου με τις τροχιές των σφαιρών"
+    autoplay animation-name="Troxies"
+    ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto"
+    camera-controls touch-action="pan-y"
+    camera-orbit="-135deg 65deg 11m" shadow-intensity="1" exposure="1">
+    <span slot="ar-button" hidden></span><!-- AR starts from the «Γρήγορο AR» card below -->
+    <div slot="progress-bar"></div>
+  </model-viewer>
+
+  <div id="bulletBar">
+    <div id="bLabel">Φόρτωση…</div>
+    <button id="bPrev" aria-label="Προηγούμενη σφαίρα">⏮</button>
+    <button id="bPlay" aria-label="Παύση / συνέχεια">⏸</button>
+    <button id="bNext" aria-label="Επόμενη σφαίρα">⏭</button>
+    <button id="bRestart" aria-label="Από την αρχή">↺</button>
+  </div>
+
+  <main>
+    <h2>Δες το στον χώρο σου</h2>
+    <div class="modes">
+      <a class="mode android" href="ar.html">
+        <div class="ico">📍</div>
+        <div><b>Σταθερό AR</b>
+          <span>Το αυτοκίνητο σε πραγματικό μέγεθος, «καρφωμένο» στο πάτωμα. Περπάτα γύρω του.</span><br>
+          <small>Android · Chrome</small></div>
+      </a>
+      <a class="mode android" href="move.html">
+        <div class="ico">✋</div>
+        <div><b>AR με κίνηση</b>
+          <span>Μεγάλωσέ το ή μίκρυνέ το με δύο δάχτυλα και βάλ' το πάνω στο θρανίο.</span><br>
+          <small>Android · Chrome</small></div>
+      </a>
+      <button class="mode" id="quickAR">
+        <div class="ico">📱</div>
+        <div><b>Γρήγορο AR</b>
+          <span>Για κάθε κινητό, και iPhone. Μεγάλωμα και μίκρυνση με δύο δάχτυλα.</span><br>
+          <small>iPhone · Android</small></div>
+      </button>
+    </div>
+
+    <h2>Τι βλέπεις</h2>
+    <div class="about">
+      <p>Το βράδυ της 6ης Ιουνίου 1933, ο Ελευθέριος Βενιζέλος και η σύζυγός του Έλενα επέστρεφαν στην Αθήνα
+         με το αυτοκίνητό τους, ένα Packard. Στη Λεωφόρο Κηφισίας τους καταδίωξε αυτοκίνητο από το οποίο
+         πυροβολούσαν. Ο Βενιζέλος βγήκε σώος· η σύζυγός του και ο οδηγός τραυματίστηκαν,
+         και ένας από τους φρουρούς του σκοτώθηκε.</p>
+      <p>Κάθε σειρά από κύκλους είναι η τροχιά μιας σφαίρας που χτύπησε το αυτοκίνητο, σαν το κύμα αέρα
+         που αφήνει πίσω της: πιο μεγάλο και αχνό εκεί που ρίχτηκε, πιο μικρό εκεί που βρήκε το όχημα. Οι περισσότερες ήρθαν
+         από πίσω, κατά την καταδίωξη, και κάποιες από το πλάι. Με τα κουμπιά ⏮ ⏭ μπορείς να τις δεις
+         μία-μία, και με το ⏸ να σταματήσεις την κίνηση.</p>
+    </div>
+
+    <div class="install" id="installBox">
+      <p id="installText">Μπορείς να έχεις αυτή τη σελίδα σαν εφαρμογή στο κινητό σου.</p>
+      <button id="installBtn" hidden>📲 Εγκατάσταση εφαρμογής</button>
+    </div>
+
+    <p class="note">Ενδεικτική αναπαράσταση. Οι θέσεις των οπών βασίζονται σε φωτογραφίες της εποχής·
+       οι θέσεις των σκοπευτών και η σειρά των βολών είναι εκτίμηση.</p>
+  </main>
+
+  <script>
+    const mv = document.getElementById('mv');
+
+    // ---------- Bullets: when each line is complete (seconds) and where it came from ----------
+    // Matches the animation made in Blender (kinisi_troxion.py: one bullet every 2 s, 0.4 s to draw).
+    const BULLETS = [];
+    for (let i = 0; i < 10; i++) BULLETS.push({ t: 0.44 + 2 * i, label: 'από πίσω · ' + (i + 1) });
+    for (let i = 0; i < 7; i++) BULLETS.push({ t: 20.44 + 2 * i, label: 'αριστερή πλευρά · ' + (i + 1) });
+
+    const label = document.getElementById('bLabel');
+    const playBtn = document.getElementById('bPlay');
+    const shown = (t) => BULLETS.filter((b) => b.t <= t + 0.05).length;
+
+    function setPlaying(p) {
+      if (p) mv.play(); else mv.pause();
+      playBtn.textContent = p ? '⏸' : '▶';
+    }
+    function update() {
+      const k = shown(mv.currentTime || 0);
+      label.textContent = (k === 0 ? 'Σφαίρα 0 / ' + BULLETS.length
+        : 'Σφαίρα ' + k + ' / ' + BULLETS.length + ' · ' + BULLETS[k - 1].label) + (mv.paused ? ' · ⏸' : '');
+      requestAnimationFrame(update);
+    }
+    mv.addEventListener('load', () => { update(); });
+    playBtn.addEventListener('click', () => setPlaying(mv.paused));
+    document.getElementById('bRestart').addEventListener('click', () => { mv.currentTime = 0; setPlaying(true); });
+    document.getElementById('bNext').addEventListener('click', () => {
+      const k = shown(mv.currentTime);
+      setPlaying(false);
+      mv.currentTime = k < BULLETS.length ? BULLETS[k].t : BULLETS[BULLETS.length - 1].t;
+    });
+    document.getElementById('bPrev').addEventListener('click', () => {
+      const k = shown(mv.currentTime);
+      setPlaying(false);
+      mv.currentTime = k >= 2 ? BULLETS[k - 2].t : 0;
+    });
+
+    // ---------- AR choices ----------
+    document.getElementById('quickAR').addEventListener('click', () => {
+      if (mv.canActivateAR) mv.activateAR();
+      else alert('Αυτή η συσκευή δεν υποστηρίζει AR. Δοκίμασε από κινητό.');
+    });
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    (async () => {
+      const xr = navigator.xr && await navigator.xr.isSessionSupported('immersive-ar').catch(() => false);
+      if (!xr) document.querySelectorAll('.mode.android').forEach((el) => {
+        el.classList.add('off');
+        el.querySelector('small').textContent = isIOS ? 'Μόνο Android · στο iPhone χρησιμοποίησε το Γρήγορο AR'
+                                                      : 'Άνοιξέ το από κινητό Android με Chrome';
+      });
+    })();
+
+    // ---------- Install as an app ----------
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const installBtn = document.getElementById('installBtn');
+    const installText = document.getElementById('installText');
+    let deferredPrompt = null;
+    if (standalone) {
+      document.getElementById('installBox').hidden = true;
+    } else if (isIOS) {
+      installText.innerHTML = 'Για να την έχεις σαν εφαρμογή: στο Safari πάτα <b>Κοινοποίηση</b> ' +
+        '(το τετράγωνο με το βέλος) → <b>Προσθήκη στην οθόνη Αφετηρίας</b>.';
+    } else {
+      installText.textContent = 'Μπορείς να έχεις αυτή τη σελίδα σαν εφαρμογή στο κινητό σου, με δικό της εικονίδιο.';
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); deferredPrompt = e; installBtn.hidden = false;
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null; installBtn.hidden = true;
+    });
+    window.addEventListener('appinstalled', () => { document.getElementById('installBox').hidden = true; });
+  </script>
+</body>
+</html>
