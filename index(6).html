@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Η απόπειρα κατά του Ελευθερίου Βενιζέλου, 1933 · AR</title>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #14120f; color: #efe9df;
+      font-family: Georgia, "Times New Roman", serif; }
+    header { padding: 18px 18px 10px; }
+    h1 { margin: 0 0 4px; font-size: 1.25rem; font-weight: normal; letter-spacing: .01em; }
+    .date { margin: 0; color: #c9a227; font-size: .9rem; font-family: system-ui, sans-serif; }
+    model-viewer { width: 100%; height: 62vh; background: radial-gradient(#2a2620, #14120f 70%);
+      --poster-color: transparent; }
+    #ar-button { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+      background: #c9a227; color: #14120f; border: 0; border-radius: 999px;
+      padding: 14px 26px; font: 600 1rem system-ui, sans-serif;
+      box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+    #ar-button:active { transform: translateX(-50%) scale(.97); }
+    #no-ar { display: none; position: absolute; left: 12px; right: 12px; bottom: 14px;
+      text-align: center; font: .9rem system-ui, sans-serif; color: #efe9df;
+      background: rgba(0,0,0,.6); padding: 10px; border-radius: 10px; }
+    main { padding: 14px 18px 28px; font-family: system-ui, sans-serif; font-size: .95rem;
+      line-height: 1.5; color: #d8d1c5; }
+    main p { margin: 0 0 10px; }
+    .note { font-size: .8rem; color: #9b9387; border-top: 1px solid #333; padding-top: 10px; }
+    .how { margin: 0 0 12px; padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Η απόπειρα κατά του Ελευθερίου Βενιζέλου</h1>
+    <p class="date">6 Ιουνίου 1933 · Λεωφόρος Κηφισίας</p>
+  </header>
+
+  <model-viewer
+    src="packard_1933_anim.glb"
+    autoplay
+    animation-name="Troxies"
+    alt="Το αυτοκίνητο Packard του Ελευθερίου Βενιζέλου με τις τροχιές των σφαιρών"
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    ar-placement="floor"
+    ar-scale="auto"
+    camera-controls
+    touch-action="pan-y"
+    camera-target="0.5m 0.9m 0.87m"
+    camera-orbit="-135deg 65deg 14m"
+    shadow-intensity="1"
+    exposure="1">
+    <button slot="ar-button" id="ar-button">📱 Δες το στον χώρο σου (AR)</button>
+    <div id="no-ar">Η συσκευή ή ο browser δεν υποστηρίζει AR. Μπορείς όμως να περιστρέψεις το μοντέλο με το δάχτυλο.</div>
+  </model-viewer>
+
+  <main>
+    <p>Το βράδυ της 6ης Ιουνίου 1933, το αυτοκίνητο του Ελευθερίου Βενιζέλου δέχθηκε πυρά από
+       καταδιώκον όχημα. Οι κίτρινες γραμμές δείχνουν ενδεικτικά τις τροχιές των σφαιρών που
+       χτύπησαν το όχημα.</p>
+    <ol class="how">
+      <li>Πάτησε <b>«Δες το στον χώρο σου»</b>.</li>
+      <li>Στρέψε την κάμερα στο πάτωμα και κούνησε λίγο το κινητό.</li>
+      <li>Το αυτοκίνητο εμφανίζεται σε πραγματικό μέγεθος. Με δύο δάχτυλα το μεγαλώνεις, το μικραίνεις ή το περιστρέφεις.</li>
+    </ol>
+    <p class="note">Ενδεικτική αναπαράσταση. Οι θέσεις των οπών βασίζονται σε φωτογραφίες της εποχής·
+       οι θέσεις των σκοπευτών είναι εκτίμηση.</p>
+  </main>
+
+  <script>
+    const mv = document.querySelector('model-viewer');
+    mv.addEventListener('load', () => {
+      if (!mv.canActivateAR) {
+        document.getElementById('ar-button').style.display = 'none';
+        document.getElementById('no-ar').style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
