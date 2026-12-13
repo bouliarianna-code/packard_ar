@@ -1,0 +1,16 @@
+{
+  "name": "Βενιζέλος 1933 · Οι τροχιές των σφαιρών",
+  "short_name": "Βενιζέλος 1933",
+  "description": "Επαυξημένη πραγματικότητα: το αυτοκίνητο του Ελευθερίου Βενιζέλου και οι τροχιές των σφαιρών της απόπειρας του 1933.",
+  "lang": "el",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14120f",
+  "theme_color": "#14120f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
